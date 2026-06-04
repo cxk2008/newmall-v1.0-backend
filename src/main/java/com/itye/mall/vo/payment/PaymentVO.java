@@ -1,4 +1,4 @@
-package com.itye.mall.dto.payment;
+package com.itye.mall.vo.payment;
 
 import com.itye.mall.entity.Payment;
 import lombok.Builder;
@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Builder
-public class PaymentResponse {
+public class PaymentVO {
     private Long id;
     private String paymentNo;
     private Long orderId;
@@ -19,8 +19,8 @@ public class PaymentResponse {
     private Integer status;
     private LocalDateTime paidAt;
 
-    public static PaymentResponse from(Payment payment) {
-        return PaymentResponse.builder()
+    public static PaymentVO from(Payment payment) {
+        return PaymentVO.builder()
                 .id(payment.getId())
                 .paymentNo(payment.getPaymentNo())
                 .orderId(payment.getOrderId())

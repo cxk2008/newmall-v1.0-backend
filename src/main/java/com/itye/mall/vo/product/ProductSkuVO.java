@@ -1,4 +1,4 @@
-package com.itye.mall.dto.product;
+package com.itye.mall.vo.product;
 
 import com.itye.mall.entity.ProductSku;
 import lombok.Builder;
@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 @Data
 @Builder
-public class ProductSkuResponse {
+public class ProductSkuVO {
     private Long id;
     private Long productId;
     private String skuCode;
@@ -20,10 +20,10 @@ public class ProductSkuResponse {
     private Integer stock;
     private Integer availableStock;
 
-    public static ProductSkuResponse from(ProductSku sku) {
+    public static ProductSkuVO from(ProductSku sku) {
         int stock = sku.getStock() == null ? 0 : sku.getStock();
         int lockedStock = sku.getLockedStock() == null ? 0 : sku.getLockedStock();
-        return ProductSkuResponse.builder()
+        return ProductSkuVO.builder()
                 .id(sku.getId())
                 .productId(sku.getProductId())
                 .skuCode(sku.getSkuCode())

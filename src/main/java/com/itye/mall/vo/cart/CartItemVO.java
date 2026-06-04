@@ -1,4 +1,4 @@
-package com.itye.mall.dto.cart;
+package com.itye.mall.vo.cart;
 
 import lombok.Builder;
 import lombok.Data;
@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @Data
 @Builder
-public class CartItemResponse {
+public class CartItemVO {
     private Long id;
     private Long productId;
     private Long skuId;

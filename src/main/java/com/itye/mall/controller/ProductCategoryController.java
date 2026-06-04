@@ -1,8 +1,8 @@
 package com.itye.mall.controller;
 
 import com.itye.mall.common.response.ApiResponse;
-import com.itye.mall.dto.product.CategoryTreeNode;
 import com.itye.mall.service.ProductCategoryService;
+import com.itye.mall.vo.product.CategoryTreeNodeVO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,7 +19,7 @@ public class ProductCategoryController {
     }
 
     @GetMapping("/tree")
-    public ApiResponse<List<CategoryTreeNode>> tree() {
+    public ApiResponse<List<CategoryTreeNodeVO>> tree() {
         return ApiResponse.ok(productCategoryService.tree());
     }
 }

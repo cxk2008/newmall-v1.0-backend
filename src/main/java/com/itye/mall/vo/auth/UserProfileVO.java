@@ -1,4 +1,4 @@
-package com.itye.mall.dto.auth;
+package com.itye.mall.vo.auth;
 
 import com.itye.mall.entity.User;
 import lombok.Builder;
@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @Builder
-public class UserProfile {
+public class UserProfileVO {
     private Long id;
     private String username;
     private String phone;
@@ -15,8 +15,8 @@ public class UserProfile {
     private String avatarUrl;
     private Integer status;
 
-    public static UserProfile from(User user) {
-        return UserProfile.builder()
+    public static UserProfileVO from(User user) {
+        return UserProfileVO.builder()
                 .id(user.getId())
                 .username(user.getUsername())
                 .phone(user.getPhone())

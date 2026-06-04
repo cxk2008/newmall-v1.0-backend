@@ -1,8 +1,6 @@
 package com.itye.mall.service;
 
 import com.itye.mall.dto.cart.AddCartItemRequest;
-import com.itye.mall.dto.cart.CartItemResponse;
-import com.itye.mall.dto.cart.CartResponse;
 import com.itye.mall.dto.cart.UpdateCartItemRequest;
 import com.itye.mall.entity.Cart;
 import com.itye.mall.entity.CartItem;
@@ -20,6 +18,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.itye.mall.vo.cart.CartItemVO;
+import com.itye.mall.vo.cart.CartVO;
 
 @Service
 public class CartService {
@@ -41,19 +41,19 @@ public class CartService {
         this.productService = productService;
     }
 
-    public CartResponse getCart(Long userId) {
-        List<CartItemResponse> items = cartItemMapper.selectByUserId(userId).stream()
+    public CartVO getCart(Long userId) {
+        List<CartItemVO> items = cartItemMapper.selectByUserId(userId).stream()
                 .map(this::toResponse)
                 .toList();
         int selectedCount = items.stream()
                 .filter(item -> Integer.valueOf(1).equals(item.getSelected()))
-                .mapToInt(CartItemResponse::getQuantity)
+                .mapToInt(CartItemVO::getQuantity)
                 .sum();
         BigDecimal selectedAmount = items.stream()
                 .filter(item -> Integer.valueOf(1).equals(item.getSelected()))
-                .map(CartItemResponse::getTotalAmount)
+                .map(CartItemVO::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return CartResponse.builder()
+        return CartVO.builder()
                 .items(items)
                 .selectedCount(selectedCount)
                 .selectedAmount(selectedAmount)
@@ -61,7 +61,7 @@ public class CartService {
     }
 
     @Transactional
-    public CartResponse addItem(Long userId, AddCartItemRequest request) {
+    public CartVO addItem(Long userId, AddCartItemRequest request) {
         if (request == null || request.getSkuId() == null || request.getQuantity() == null || request.getQuantity() < 1) {
             throw new IllegalArgumentException("购物车参数不正确");
         }
@@ -95,7 +95,7 @@ public class CartService {
     }
 
     @Transactional
-    public CartResponse updateItem(Long userId, Long itemId, UpdateCartItemRequest request) {
+    public CartVO updateItem(Long userId, Long itemId, UpdateCartItemRequest request) {
         CartItem item = requireUserCartItem(userId, itemId);
         CartItem update = CartItem.builder().id(item.getId()).updatedAt(LocalDateTime.now()).build();
         if (request.getQuantity() != null) {
@@ -138,13 +138,13 @@ public class CartService {
         return item;
     }
 
-    private CartItemResponse toResponse(CartItem item) {
+    private CartItemVO toResponse(CartItem item) {
         Product product = productMapper.selectById(item.getProductId());
         ProductSku sku = productSkuMapper.selectById(item.getSkuId());
         BigDecimal salePrice = sku == null || sku.getSalePrice() == null ? BigDecimal.ZERO : sku.getSalePrice();
         int stock = sku == null || sku.getStock() == null ? 0 : sku.getStock();
         int lockedStock = sku == null || sku.getLockedStock() == null ? 0 : sku.getLockedStock();
-        return CartItemResponse.builder()
+        return CartItemVO.builder()
                 .id(item.getId())
                 .productId(item.getProductId())
                 .skuId(item.getSkuId())

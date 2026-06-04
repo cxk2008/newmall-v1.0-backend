@@ -1,4 +1,4 @@
-package com.itye.mall.dto.product;
+package com.itye.mall.vo.product;
 
 import com.itye.mall.entity.Product;
 import lombok.Builder;
@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 @Data
 @Builder
-public class ProductListItem {
+public class ProductListItemVO {
     private Long id;
     private Long categoryId;
     private Long brandId;
@@ -19,8 +19,8 @@ public class ProductListItem {
     private BigDecimal priceMax;
     private Integer salesCount;
 
-    public static ProductListItem from(Product product) {
-        return ProductListItem.builder()
+    public static ProductListItemVO from(Product product) {
+        return ProductListItemVO.builder()
                 .id(product.getId())
                 .categoryId(product.getCategoryId())
                 .brandId(product.getBrandId())

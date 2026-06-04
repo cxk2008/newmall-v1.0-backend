@@ -1,4 +1,4 @@
-package com.itye.mall.dto.order;
+package com.itye.mall.vo.order;
 
 import com.itye.mall.entity.Order;
 import lombok.Builder;
@@ -10,7 +10,7 @@ import java.util.List;
 
 @Data
 @Builder
-public class OrderResponse {
+public class OrderVO {
     private Long id;
     private String orderNo;
     private Integer status;
@@ -28,10 +28,10 @@ public class OrderResponse {
     private String remark;
     private LocalDateTime paidAt;
     private LocalDateTime createdAt;
-    private List<OrderItemResponse> items;
+    private List<OrderItemVO> items;
 
-    public static OrderResponse from(Order order, List<OrderItemResponse> items) {
-        return OrderResponse.builder()
+    public static OrderVO from(Order order, List<OrderItemVO> items) {
+        return OrderVO.builder()
                 .id(order.getId())
                 .orderNo(order.getOrderNo())
                 .status(order.getStatus())

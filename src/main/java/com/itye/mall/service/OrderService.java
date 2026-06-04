@@ -4,8 +4,6 @@ import com.itye.mall.common.constant.OrderStatus;
 import com.itye.mall.common.response.PageResult;
 import com.itye.mall.common.util.PageUtils;
 import com.itye.mall.dto.order.CreateOrderRequest;
-import com.itye.mall.dto.order.OrderItemResponse;
-import com.itye.mall.dto.order.OrderResponse;
 import com.itye.mall.entity.CartItem;
 import com.itye.mall.entity.Order;
 import com.itye.mall.entity.OrderItem;
@@ -30,6 +28,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import com.itye.mall.vo.order.OrderItemVO;
+import com.itye.mall.vo.order.OrderVO;
 
 @Service
 public class OrderService {
@@ -66,7 +66,7 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderResponse create(Long userId, CreateOrderRequest request) {
+    public OrderVO create(Long userId, CreateOrderRequest request) {
         if (request == null || request.getAddressId() == null) {
             throw new IllegalArgumentException("请选择收货地址");
         }
@@ -106,7 +106,7 @@ public class OrderService {
                 .build();
         orderMapper.insert(order);
 
-        List<OrderItemResponse> itemResponses = new ArrayList<>();
+        List<OrderItemVO> itemResponses = new ArrayList<>();
         for (OrderLine line : lines) {
             inventoryService.lockStock(line.sku().getId(), line.quantity(), "order", orderNo);
             OrderItem item = OrderItem.builder()
@@ -126,26 +126,26 @@ public class OrderService {
                     .createdAt(now)
                     .build();
             orderItemMapper.insert(item);
-            itemResponses.add(OrderItemResponse.from(item));
+            itemResponses.add(OrderItemVO.from(item));
         }
         if (request.getSkuId() == null) {
             cartItemMapper.deleteSelectedByUserId(userId);
         }
         writeStatusLog(order.getId(), null, OrderStatus.PENDING_PAY, 1, userId, "用户创建订单");
-        return OrderResponse.from(order, itemResponses);
+        return OrderVO.from(order, itemResponses);
     }
 
-    public PageResult<OrderResponse> list(Long userId, Integer status, Integer pageNum, Integer pageSize) {
+    public PageResult<OrderVO> list(Long userId, Integer status, Integer pageNum, Integer pageSize) {
         int normalizedPageNum = PageUtils.normalizePageNum(pageNum);
         int normalizedPageSize = PageUtils.normalizePageSize(pageSize);
-        List<OrderResponse> records = orderMapper.selectByUserIdPage(
+        List<OrderVO> records = orderMapper.selectByUserIdPage(
                 userId,
                 status,
                 PageUtils.offset(normalizedPageNum, normalizedPageSize),
                 normalizedPageSize
-        ).stream().map(order -> OrderResponse.from(order, loadItems(order.getId()))).toList();
+        ).stream().map(order -> OrderVO.from(order, loadItems(order.getId()))).toList();
         long total = orderMapper.countByUserId(userId, status);
-        return PageResult.<OrderResponse>builder()
+        return PageResult.<OrderVO>builder()
                 .total(total)
                 .pageNum(normalizedPageNum)
                 .pageSize(normalizedPageSize)
@@ -153,13 +153,13 @@ public class OrderService {
                 .build();
     }
 
-    public OrderResponse detail(Long userId, Long id) {
+    public OrderVO detail(Long userId, Long id) {
         Order order = requireUserOrder(userId, id);
-        return OrderResponse.from(order, loadItems(order.getId()));
+        return OrderVO.from(order, loadItems(order.getId()));
     }
 
     @Transactional
-    public OrderResponse cancel(Long userId, Long id) {
+    public OrderVO cancel(Long userId, Long id) {
         Order order = requireUserOrder(userId, id);
         if (!Integer.valueOf(OrderStatus.PENDING_PAY).equals(order.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "只有待支付订单可以取消");
@@ -231,8 +231,8 @@ public class OrderService {
         }
     }
 
-    private List<OrderItemResponse> loadItems(Long orderId) {
-        return orderItemMapper.selectByOrderId(orderId).stream().map(OrderItemResponse::from).toList();
+    private List<OrderItemVO> loadItems(Long orderId) {
+        return orderItemMapper.selectByOrderId(orderId).stream().map(OrderItemVO::from).toList();
     }
 
     private String generateOrderNo() {

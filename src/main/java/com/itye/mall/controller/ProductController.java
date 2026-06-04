@@ -2,10 +2,10 @@ package com.itye.mall.controller;
 
 import com.itye.mall.common.response.ApiResponse;
 import com.itye.mall.common.response.PageResult;
-import com.itye.mall.dto.product.ProductDetailResponse;
-import com.itye.mall.dto.product.ProductListItem;
-import com.itye.mall.dto.product.ProductSkuResponse;
 import com.itye.mall.service.ProductService;
+import com.itye.mall.vo.product.ProductDetailVO;
+import com.itye.mall.vo.product.ProductListItemVO;
+import com.itye.mall.vo.product.ProductSkuVO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +24,7 @@ public class ProductController {
     }
 
     @GetMapping
-    public ApiResponse<PageResult<ProductListItem>> list(@RequestParam(required = false) Long categoryId,
+    public ApiResponse<PageResult<ProductListItemVO>> list(@RequestParam(required = false) Long categoryId,
                                                          @RequestParam(required = false) String keyword,
                                                          @RequestParam(required = false) Integer pageNum,
                                                          @RequestParam(required = false) Integer pageSize) {
@@ -32,19 +32,19 @@ public class ProductController {
     }
 
     @GetMapping("/search")
-    public ApiResponse<PageResult<ProductListItem>> search(@RequestParam String keyword,
+    public ApiResponse<PageResult<ProductListItemVO>> search(@RequestParam String keyword,
                                                            @RequestParam(required = false) Integer pageNum,
                                                            @RequestParam(required = false) Integer pageSize) {
         return ApiResponse.ok(productService.list(null, keyword, pageNum, pageSize));
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<ProductDetailResponse> detail(@PathVariable Long id) {
+    public ApiResponse<ProductDetailVO> detail(@PathVariable Long id) {
         return ApiResponse.ok(productService.detail(id));
     }
 
     @GetMapping("/{id}/skus")
-    public ApiResponse<List<ProductSkuResponse>> skus(@PathVariable Long id) {
+    public ApiResponse<List<ProductSkuVO>> skus(@PathVariable Long id) {
         return ApiResponse.ok(productService.skus(id));
     }
 }

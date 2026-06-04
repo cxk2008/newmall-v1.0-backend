@@ -1,12 +1,12 @@
 package com.itye.mall.service;
 
-import com.itye.mall.dto.auth.AuthResponse;
 import com.itye.mall.dto.auth.LoginRequest;
 import com.itye.mall.dto.auth.RegisterRequest;
-import com.itye.mall.dto.auth.UserProfile;
 import com.itye.mall.entity.User;
 import com.itye.mall.mapper.UserMapper;
 import com.itye.mall.security.JwtService;
+import com.itye.mall.vo.auth.AuthVO;
+import com.itye.mall.vo.auth.UserProfileVO;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,7 +28,7 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    public AuthResponse register(RegisterRequest request) {
+    public AuthVO register(RegisterRequest request) {
         validateRegisterRequest(request);
         if (userMapper.selectByUsername(request.getUsername()) != null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "用户名已存在");
@@ -56,7 +56,7 @@ public class AuthService {
         return buildAuthResponse(user);
     }
 
-    public AuthResponse login(LoginRequest request) {
+    public AuthVO login(LoginRequest request) {
         if (request == null || !StringUtils.hasText(request.getAccount()) || !StringUtils.hasText(request.getPassword())) {
             throw new BadCredentialsException("账号或密码错误");
         }
@@ -78,12 +78,12 @@ public class AuthService {
         return buildAuthResponse(user);
     }
 
-    private AuthResponse buildAuthResponse(User user) {
-        return AuthResponse.builder()
+    private AuthVO buildAuthResponse(User user) {
+        return AuthVO.builder()
                 .tokenType("Bearer")
                 .token(jwtService.generateToken(user))
                 .expiresIn(jwtService.getExpirationSeconds())
-                .user(UserProfile.from(user))
+                .user(UserProfileVO.from(user))
                 .build();
     }
 

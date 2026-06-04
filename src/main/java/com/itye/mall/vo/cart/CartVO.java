@@ -1,4 +1,4 @@
-package com.itye.mall.dto.cart;
+package com.itye.mall.vo.cart;
 
 import lombok.Builder;
 import lombok.Data;
@@ -8,8 +8,8 @@ import java.util.List;
 
 @Data
 @Builder
-public class CartResponse {
-    private List<CartItemResponse> items;
+public class CartVO {
+    private List<CartItemVO> items;
     private Integer selectedCount;
     private BigDecimal selectedAmount;
 }

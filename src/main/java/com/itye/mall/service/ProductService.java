@@ -2,9 +2,6 @@ package com.itye.mall.service;
 
 import com.itye.mall.common.response.PageResult;
 import com.itye.mall.common.util.PageUtils;
-import com.itye.mall.dto.product.ProductDetailResponse;
-import com.itye.mall.dto.product.ProductListItem;
-import com.itye.mall.dto.product.ProductSkuResponse;
 import com.itye.mall.entity.Product;
 import com.itye.mall.entity.ProductAttributeValue;
 import com.itye.mall.entity.ProductImage;
@@ -18,6 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import com.itye.mall.vo.product.ProductDetailVO;
+import com.itye.mall.vo.product.ProductListItemVO;
+import com.itye.mall.vo.product.ProductSkuVO;
 
 @Service
 public class ProductService {
@@ -36,17 +36,17 @@ public class ProductService {
         this.productAttributeValueMapper = productAttributeValueMapper;
     }
 
-    public PageResult<ProductListItem> list(Long categoryId, String keyword, Integer pageNum, Integer pageSize) {
+    public PageResult<ProductListItemVO> list(Long categoryId, String keyword, Integer pageNum, Integer pageSize) {
         int normalizedPageNum = PageUtils.normalizePageNum(pageNum);
         int normalizedPageSize = PageUtils.normalizePageSize(pageSize);
-        List<ProductListItem> records = productMapper.selectOnSalePage(
+        List<ProductListItemVO> records = productMapper.selectOnSalePage(
                 categoryId,
                 keyword,
                 PageUtils.offset(normalizedPageNum, normalizedPageSize),
                 normalizedPageSize
-        ).stream().map(ProductListItem::from).toList();
+        ).stream().map(ProductListItemVO::from).toList();
         long total = productMapper.countOnSale(categoryId, keyword);
-        return PageResult.<ProductListItem>builder()
+        return PageResult.<ProductListItemVO>builder()
                 .total(total)
                 .pageNum(normalizedPageNum)
                 .pageSize(normalizedPageSize)
@@ -54,26 +54,26 @@ public class ProductService {
                 .build();
     }
 
-    public ProductDetailResponse detail(Long id) {
+    public ProductDetailVO detail(Long id) {
         Product product = productMapper.selectOnSaleById(id);
         if (product == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "商品不存在或已下架");
         }
         productMapper.incrementViewCount(id);
-        List<ProductSkuResponse> skus = productSkuMapper.selectEnabledByProductId(id).stream()
-                .map(ProductSkuResponse::from)
+        List<ProductSkuVO> skus = productSkuMapper.selectEnabledByProductId(id).stream()
+                .map(ProductSkuVO::from)
                 .toList();
         List<ProductImage> images = productImageMapper.selectByProductId(id);
         List<ProductAttributeValue> attributes = productAttributeValueMapper.selectByProductId(id);
-        return ProductDetailResponse.from(product, skus, images, attributes);
+        return ProductDetailVO.from(product, skus, images, attributes);
     }
 
-    public List<ProductSkuResponse> skus(Long productId) {
+    public List<ProductSkuVO> skus(Long productId) {
         Product product = productMapper.selectOnSaleById(productId);
         if (product == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "商品不存在或已下架");
         }
-        return productSkuMapper.selectEnabledByProductId(productId).stream().map(ProductSkuResponse::from).toList();
+        return productSkuMapper.selectEnabledByProductId(productId).stream().map(ProductSkuVO::from).toList();
     }
 
     public Product requireOnSaleProduct(Long productId) {

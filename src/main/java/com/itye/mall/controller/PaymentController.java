@@ -1,9 +1,9 @@
 package com.itye.mall.controller;
 
 import com.itye.mall.common.response.ApiResponse;
-import com.itye.mall.dto.payment.PaymentResponse;
 import com.itye.mall.security.AuthenticatedUser;
 import com.itye.mall.service.PaymentService;
+import com.itye.mall.vo.payment.PaymentVO;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,13 +21,13 @@ public class PaymentController {
     }
 
     @PostMapping("/mock-pay/{orderId}")
-    public ApiResponse<PaymentResponse> mockPay(@AuthenticationPrincipal AuthenticatedUser user,
+    public ApiResponse<PaymentVO> mockPay(@AuthenticationPrincipal AuthenticatedUser user,
                                                 @PathVariable Long orderId) {
         return ApiResponse.ok(paymentService.mockPay(user.getId(), orderId));
     }
 
     @GetMapping("/order/{orderId}")
-    public ApiResponse<PaymentResponse> latestByOrder(@AuthenticationPrincipal AuthenticatedUser user,
+    public ApiResponse<PaymentVO> latestByOrder(@AuthenticationPrincipal AuthenticatedUser user,
                                                       @PathVariable Long orderId) {
         return ApiResponse.ok(paymentService.latestByOrder(user.getId(), orderId));
     }

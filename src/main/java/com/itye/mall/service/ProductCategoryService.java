@@ -1,8 +1,8 @@
 package com.itye.mall.service;
 
-import com.itye.mall.dto.product.CategoryTreeNode;
 import com.itye.mall.entity.ProductCategory;
 import com.itye.mall.mapper.ProductCategoryMapper;
+import com.itye.mall.vo.product.CategoryTreeNodeVO;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -18,11 +18,11 @@ public class ProductCategoryService {
         this.productCategoryMapper = productCategoryMapper;
     }
 
-    public List<CategoryTreeNode> tree() {
+    public List<CategoryTreeNodeVO> tree() {
         List<ProductCategory> categories = productCategoryMapper.selectEnabled();
-        Map<Long, CategoryTreeNode> nodeMap = new LinkedHashMap<>();
+        Map<Long, CategoryTreeNodeVO> nodeMap = new LinkedHashMap<>();
         for (ProductCategory category : categories) {
-            nodeMap.put(category.getId(), CategoryTreeNode.builder()
+            nodeMap.put(category.getId(), CategoryTreeNodeVO.builder()
                     .id(category.getId())
                     .parentId(category.getParentId())
                     .name(category.getName())
@@ -34,8 +34,8 @@ public class ProductCategoryService {
                     .build());
         }
 
-        List<CategoryTreeNode> roots = new ArrayList<>();
-        for (CategoryTreeNode node : nodeMap.values()) {
+        List<CategoryTreeNodeVO> roots = new ArrayList<>();
+        for (CategoryTreeNodeVO node : nodeMap.values()) {
             if (node.getParentId() == null || !nodeMap.containsKey(node.getParentId())) {
                 roots.add(node);
             } else {

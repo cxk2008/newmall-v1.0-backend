@@ -2,7 +2,6 @@ package com.itye.mall.service;
 
 import com.itye.mall.common.constant.OrderStatus;
 import com.itye.mall.common.constant.PaymentStatus;
-import com.itye.mall.dto.payment.PaymentResponse;
 import com.itye.mall.entity.Order;
 import com.itye.mall.entity.OrderItem;
 import com.itye.mall.entity.Payment;
@@ -16,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ThreadLocalRandom;
+import com.itye.mall.vo.payment.PaymentVO;
 
 @Service
 public class PaymentService {
@@ -37,7 +37,7 @@ public class PaymentService {
     }
 
     @Transactional
-    public PaymentResponse mockPay(Long userId, Long orderId) {
+    public PaymentVO mockPay(Long userId, Long orderId) {
         Order order = orderService.requireUserOrder(userId, orderId);
         if (!Integer.valueOf(OrderStatus.PENDING_PAY).equals(order.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "当前订单不能支付");
@@ -69,16 +69,16 @@ public class PaymentService {
                 .updatedAt(now)
                 .build());
         orderService.writeStatusLog(order.getId(), OrderStatus.PENDING_PAY, OrderStatus.PAID, 1, userId, "模拟支付成功");
-        return PaymentResponse.from(payment);
+        return PaymentVO.from(payment);
     }
 
-    public PaymentResponse latestByOrder(Long userId, Long orderId) {
+    public PaymentVO latestByOrder(Long userId, Long orderId) {
         orderService.requireUserOrder(userId, orderId);
         Payment payment = paymentMapper.selectLatestByOrderId(orderId);
         if (payment == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "支付记录不存在");
         }
-        return PaymentResponse.from(payment);
+        return PaymentVO.from(payment);
     }
 
     private String generatePaymentNo() {

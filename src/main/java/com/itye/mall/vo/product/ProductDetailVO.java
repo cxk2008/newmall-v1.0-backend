@@ -1,4 +1,4 @@
-package com.itye.mall.dto.product;
+package com.itye.mall.vo.product;
 
 import com.itye.mall.entity.Product;
 import com.itye.mall.entity.ProductAttributeValue;
@@ -11,7 +11,7 @@ import java.util.List;
 
 @Data
 @Builder
-public class ProductDetailResponse {
+public class ProductDetailVO {
     private Long id;
     private Long categoryId;
     private Long brandId;
@@ -25,15 +25,15 @@ public class ProductDetailResponse {
     private BigDecimal priceMax;
     private Integer salesCount;
     private Integer viewCount;
-    private List<ProductSkuResponse> skus;
+    private List<ProductSkuVO> skus;
     private List<ProductImage> images;
     private List<ProductAttributeValue> attributes;
 
-    public static ProductDetailResponse from(Product product,
-                                             List<ProductSkuResponse> skus,
-                                             List<ProductImage> images,
-                                             List<ProductAttributeValue> attributes) {
-        return ProductDetailResponse.builder()
+    public static ProductDetailVO from(Product product,
+                                       List<ProductSkuVO> skus,
+                                       List<ProductImage> images,
+                                       List<ProductAttributeValue> attributes) {
+        return ProductDetailVO.builder()
                 .id(product.getId())
                 .categoryId(product.getCategoryId())
                 .brandId(product.getBrandId())

@@ -1,4 +1,4 @@
-package com.itye.mall.dto.order;
+package com.itye.mall.vo.order;
 
 import com.itye.mall.entity.OrderItem;
 import lombok.Builder;
@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 @Data
 @Builder
-public class OrderItemResponse {
+public class OrderItemVO {
     private Long id;
     private Long productId;
     private Long skuId;
@@ -20,8 +20,8 @@ public class OrderItemResponse {
     private Integer quantity;
     private BigDecimal totalAmount;
 
-    public static OrderItemResponse from(OrderItem item) {
-        return OrderItemResponse.builder()
+    public static OrderItemVO from(OrderItem item) {
+        return OrderItemVO.builder()
                 .id(item.getId())
                 .productId(item.getProductId())
                 .skuId(item.getSkuId())

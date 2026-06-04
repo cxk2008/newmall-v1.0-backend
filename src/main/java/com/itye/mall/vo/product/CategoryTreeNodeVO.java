@@ -1,4 +1,4 @@
-package com.itye.mall.dto.product;
+package com.itye.mall.vo.product;
 
 import lombok.Builder;
 import lombok.Data;
@@ -8,7 +8,7 @@ import java.util.List;
 
 @Data
 @Builder
-public class CategoryTreeNode {
+public class CategoryTreeNodeVO {
     private Long id;
     private Long parentId;
     private String name;
@@ -17,5 +17,5 @@ public class CategoryTreeNode {
     private Integer sortOrder;
     private Integer level;
     @Builder.Default
-    private List<CategoryTreeNode> children = new ArrayList<>();
+    private List<CategoryTreeNodeVO> children = new ArrayList<>();
 }
