@@ -15,4 +15,11 @@ public interface OrderMapper extends BaseMapper<Order> {
                                    @Param("pageSize") Integer pageSize);
 
     long countByUserId(@Param("userId") Long userId, @Param("status") Integer status);
+
+    List<Order> selectAdminPage(@Param("status") Integer status,
+                                @Param("keyword") String keyword,
+                                @Param("offset") Integer offset,
+                                @Param("pageSize") Integer pageSize);
+
+    long countAdmin(@Param("status") Integer status, @Param("keyword") String keyword);
 }

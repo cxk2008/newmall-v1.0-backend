@@ -1,5 +1,6 @@
 package com.itye.mall.security;
 
+import com.itye.mall.entity.AdminUser;
 import com.itye.mall.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -25,6 +26,21 @@ public class JwtService {
         return Jwts.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim("username", user.getUsername())
+                .claim("accountType", "user")
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(expiresAt))
+                .signWith(getSigningKey())
+                .compact();
+    }
+
+    public String generateAdminToken(AdminUser adminUser) {
+        Instant now = Instant.now();
+        Instant expiresAt = now.plusSeconds(getExpirationSeconds());
+        return Jwts.builder()
+                .subject(String.valueOf(adminUser.getId()))
+                .claim("username", adminUser.getUsername())
+                .claim("accountType", "admin")
+                .claim("role", adminUser.getRole())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
                 .signWith(getSigningKey())
@@ -33,6 +49,11 @@ public class JwtService {
 
     public Long parseUserId(String token) {
         return Long.valueOf(parseClaims(token).getSubject());
+    }
+
+    public String parseAccountType(String token) {
+        Object accountType = parseClaims(token).get("accountType");
+        return accountType == null ? "user" : accountType.toString();
     }
 
     public boolean isValid(String token) {

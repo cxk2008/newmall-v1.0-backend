@@ -10,4 +10,13 @@ public interface ProductCategoryMapper extends BaseMapper<ProductCategory> {
     List<ProductCategory> selectEnabled();
 
     List<ProductCategory> selectByParentId(@Param("parentId") Long parentId);
+
+    List<ProductCategory> selectAdminPage(@Param("parentId") Long parentId,
+                                          @Param("status") Integer status,
+                                          @Param("offset") Integer offset,
+                                          @Param("pageSize") Integer pageSize);
+
+    long countAdmin(@Param("parentId") Long parentId, @Param("status") Integer status);
+
+    int updateAdminById(ProductCategory category);
 }

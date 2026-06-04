@@ -27,6 +27,9 @@ public class OrderVO {
     private BigDecimal paidAmount;
     private String remark;
     private LocalDateTime paidAt;
+    private LocalDateTime shippedAt;
+    private LocalDateTime completedAt;
+    private LocalDateTime closedAt;
     private LocalDateTime createdAt;
     private List<OrderItemVO> items;
 
@@ -48,6 +51,9 @@ public class OrderVO {
                 .paidAmount(order.getPaidAmount())
                 .remark(order.getRemark())
                 .paidAt(order.getPaidAt())
+                .shippedAt(order.getShippedAt())
+                .completedAt(order.getCompletedAt())
+                .closedAt(order.getClosedAt())
                 .createdAt(order.getCreatedAt())
                 .items(items)
                 .build();

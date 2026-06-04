@@ -17,4 +17,18 @@ public interface ProductMapper extends BaseMapper<Product> {
     long countOnSale(@Param("categoryId") Long categoryId, @Param("keyword") String keyword);
 
     int incrementViewCount(@Param("id") Long id);
+
+    List<Product> selectAdminPage(@Param("categoryId") Long categoryId,
+                                  @Param("brandId") Long brandId,
+                                  @Param("status") Integer status,
+                                  @Param("keyword") String keyword,
+                                  @Param("offset") Integer offset,
+                                  @Param("pageSize") Integer pageSize);
+
+    long countAdmin(@Param("categoryId") Long categoryId,
+                    @Param("brandId") Long brandId,
+                    @Param("status") Integer status,
+                    @Param("keyword") String keyword);
+
+    int updateAdminById(Product product);
 }

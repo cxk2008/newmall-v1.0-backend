@@ -1,6 +1,8 @@
 package com.itye.mall.security;
 
+import com.itye.mall.entity.AdminUser;
 import com.itye.mall.entity.User;
+import com.itye.mall.mapper.AdminUserMapper;
 import com.itye.mall.mapper.UserMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -22,10 +24,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserMapper userMapper;
+    private final AdminUserMapper adminUserMapper;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserMapper userMapper) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserMapper userMapper, AdminUserMapper adminUserMapper) {
         this.jwtService = jwtService;
         this.userMapper = userMapper;
+        this.adminUserMapper = adminUserMapper;
     }
 
     @Override
@@ -33,20 +37,35 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String token = resolveToken(request);
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null && jwtService.isValid(token)) {
-            Long userId = jwtService.parseUserId(token);
-            User user = userMapper.selectById(userId);
-            if (user != null && user.getDeletedAt() == null && Integer.valueOf(1).equals(user.getStatus())) {
-                AuthenticatedUser principal = new AuthenticatedUser(user);
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        principal,
-                        null,
-                        principal.getAuthorities()
-                );
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            }
+            authenticate(token, request);
         }
         filterChain.doFilter(request, response);
+    }
+
+    private void authenticate(String token, HttpServletRequest request) {
+        Long accountId = jwtService.parseUserId(token);
+        AuthenticatedUser principal = null;
+        if ("admin".equals(jwtService.parseAccountType(token))) {
+            AdminUser adminUser = adminUserMapper.selectById(accountId);
+            if (adminUser != null && adminUser.getDeletedAt() == null && Integer.valueOf(1).equals(adminUser.getStatus())) {
+                principal = new AuthenticatedUser(adminUser);
+            }
+        } else {
+            User user = userMapper.selectById(accountId);
+            if (user != null && user.getDeletedAt() == null && Integer.valueOf(1).equals(user.getStatus())) {
+                principal = new AuthenticatedUser(user);
+            }
+        }
+        if (principal == null) {
+            return;
+        }
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                principal,
+                null,
+                principal.getAuthorities()
+        );
+        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
     private String resolveToken(HttpServletRequest request) {

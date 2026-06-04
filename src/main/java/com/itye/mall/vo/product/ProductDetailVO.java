@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -25,6 +26,9 @@ public class ProductDetailVO {
     private BigDecimal priceMax;
     private Integer salesCount;
     private Integer viewCount;
+    private Integer sortOrder;
+    private Integer status;
+    private LocalDateTime publishedAt;
     private List<ProductSkuVO> skus;
     private List<ProductImage> images;
     private List<ProductAttributeValue> attributes;
@@ -47,6 +51,9 @@ public class ProductDetailVO {
                 .priceMax(product.getPriceMax())
                 .salesCount(product.getSalesCount())
                 .viewCount(product.getViewCount())
+                .sortOrder(product.getSortOrder())
+                .status(product.getStatus())
+                .publishedAt(product.getPublishedAt())
                 .skus(skus)
                 .images(images)
                 .attributes(attributes)

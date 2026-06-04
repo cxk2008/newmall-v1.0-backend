@@ -4,6 +4,9 @@
     <sql id="columns">id, username, password_hash, real_name, phone, email, role, status, last_login_at, created_at, updated_at, deleted_at</sql>
     <select id="selectById" resultType="com.itye.mall.entity.AdminUser">SELECT <include refid="columns" /> FROM admin_users WHERE id = #{id}</select>
     <select id="selectAll" resultType="com.itye.mall.entity.AdminUser">SELECT <include refid="columns" /> FROM admin_users</select>
+    <select id="selectByUsername" resultType="com.itye.mall.entity.AdminUser">
+        SELECT <include refid="columns" /> FROM admin_users WHERE username = #{username} AND deleted_at IS NULL
+    </select>
     <insert id="insert" parameterType="com.itye.mall.entity.AdminUser" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO admin_users
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="username != null">username,</if><if test="passwordHash != null">password_hash,</if><if test="realName != null">real_name,</if><if test="phone != null">phone,</if><if test="email != null">email,</if><if test="role != null">role,</if><if test="status != null">status,</if><if test="lastLoginAt != null">last_login_at,</if><if test="createdAt != null">created_at,</if><if test="updatedAt != null">updated_at,</if><if test="deletedAt != null">deleted_at,</if></trim>
