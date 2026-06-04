@@ -15,3 +15,8 @@ mybatis:
   type-aliases-package: com.itye.mall.entity
   configuration:
     map-underscore-to-camel-case: true
+
+mall:
+  jwt:
+    secret: mall-dev-secret-change-me-at-least-32-characters
+    expiration-seconds: 604800

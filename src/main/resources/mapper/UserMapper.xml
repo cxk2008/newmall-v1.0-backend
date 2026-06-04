@@ -11,6 +11,26 @@
         SELECT <include refid="columns" /> FROM users
     </select>
 
+    <select id="selectByUsername" resultType="com.itye.mall.entity.User">
+        SELECT <include refid="columns" /> FROM users WHERE username = #{username} AND deleted_at IS NULL
+    </select>
+
+    <select id="selectByPhone" resultType="com.itye.mall.entity.User">
+        SELECT <include refid="columns" /> FROM users WHERE phone = #{phone} AND deleted_at IS NULL
+    </select>
+
+    <select id="selectByEmail" resultType="com.itye.mall.entity.User">
+        SELECT <include refid="columns" /> FROM users WHERE email = #{email} AND deleted_at IS NULL
+    </select>
+
+    <select id="selectByAccount" resultType="com.itye.mall.entity.User">
+        SELECT <include refid="columns" />
+        FROM users
+        WHERE deleted_at IS NULL
+          AND (username = #{account} OR phone = #{account} OR email = #{account})
+        LIMIT 1
+    </select>
+
     <insert id="insert" parameterType="com.itye.mall.entity.User" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO users
         <trim prefix="(" suffix=")" suffixOverrides=",">
