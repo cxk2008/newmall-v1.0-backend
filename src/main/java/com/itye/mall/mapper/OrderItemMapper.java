@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface OrderItemMapper extends BaseMapper<OrderItem> {
     List<OrderItem> selectByOrderId(@Param("orderId") Long orderId);
+
+    OrderItem selectByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 }

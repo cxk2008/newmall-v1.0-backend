@@ -7,6 +7,9 @@
     <select id="selectByOrderId" resultType="com.itye.mall.entity.OrderItem">
         SELECT <include refid="columns" /> FROM order_items WHERE order_id = #{orderId} ORDER BY id ASC
     </select>
+    <select id="selectByIdAndUserId" resultType="com.itye.mall.entity.OrderItem">
+        SELECT <include refid="columns" /> FROM order_items WHERE id = #{id} AND user_id = #{userId}
+    </select>
     <insert id="insert" parameterType="com.itye.mall.entity.OrderItem" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO order_items
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="orderId != null">order_id,</if><if test="orderNo != null">order_no,</if><if test="userId != null">user_id,</if><if test="productId != null">product_id,</if><if test="skuId != null">sku_id,</if><if test="productName != null">product_name,</if><if test="skuName != null">sku_name,</if><if test="skuSpecJson != null">sku_spec_json,</if><if test="imageUrl != null">image_url,</if><if test="unitPrice != null">unit_price,</if><if test="quantity != null">quantity,</if><if test="totalAmount != null">total_amount,</if><if test="refundStatus != null">refund_status,</if><if test="createdAt != null">created_at,</if></trim>

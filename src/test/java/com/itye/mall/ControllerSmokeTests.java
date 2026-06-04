@@ -10,7 +10,9 @@ import com.itye.mall.controller.AdminCouponController;
 import com.itye.mall.controller.AdminInventoryController;
 import com.itye.mall.controller.AdminOrderController;
 import com.itye.mall.controller.AdminProductController;
+import com.itye.mall.controller.AdminRefundController;
 import com.itye.mall.controller.AdminSkuController;
+import com.itye.mall.controller.AdminOperationLogController;
 import com.itye.mall.controller.AuthController;
 import com.itye.mall.controller.BannerController;
 import com.itye.mall.controller.CartController;
@@ -21,6 +23,7 @@ import com.itye.mall.controller.PaymentController;
 import com.itye.mall.controller.ProductCategoryController;
 import com.itye.mall.controller.ProductController;
 import com.itye.mall.controller.ProductReviewController;
+import com.itye.mall.controller.RefundController;
 import com.itye.mall.controller.ShipmentController;
 import com.itye.mall.controller.UserAddressController;
 import com.itye.mall.entity.AdminUser;
@@ -28,6 +31,7 @@ import com.itye.mall.entity.Banner;
 import com.itye.mall.entity.Brand;
 import com.itye.mall.entity.Coupon;
 import com.itye.mall.entity.InventoryLog;
+import com.itye.mall.entity.OperationLog;
 import com.itye.mall.entity.ProductCategory;
 import com.itye.mall.entity.ProductSku;
 import com.itye.mall.entity.User;
@@ -48,10 +52,12 @@ import com.itye.mall.service.CartService;
 import com.itye.mall.service.FavoriteService;
 import com.itye.mall.service.InventoryService;
 import com.itye.mall.service.OrderService;
+import com.itye.mall.service.OperationLogService;
 import com.itye.mall.service.PaymentService;
 import com.itye.mall.service.ProductCategoryService;
 import com.itye.mall.service.ProductReviewService;
 import com.itye.mall.service.ProductService;
+import com.itye.mall.service.RefundService;
 import com.itye.mall.service.ShipmentService;
 import com.itye.mall.service.UserAddressService;
 import com.itye.mall.vo.admin.AdminProductListItemVO;
@@ -69,6 +75,7 @@ import com.itye.mall.vo.product.ProductDetailVO;
 import com.itye.mall.vo.product.ProductListItemVO;
 import com.itye.mall.vo.product.ProductSkuVO;
 import com.itye.mall.vo.review.ProductReviewVO;
+import com.itye.mall.vo.refund.RefundVO;
 import com.itye.mall.vo.shipment.ShipmentVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -136,6 +143,8 @@ class ControllerSmokeTests {
     @Mock
     private OrderService orderService;
     @Mock
+    private OperationLogService operationLogService;
+    @Mock
     private PaymentService paymentService;
     @Mock
     private ProductCategoryService productCategoryService;
@@ -143,6 +152,8 @@ class ControllerSmokeTests {
     private ProductReviewService productReviewService;
     @Mock
     private ProductService productService;
+    @Mock
+    private RefundService refundService;
     @Mock
     private ShipmentService shipmentService;
     @Mock
@@ -162,8 +173,10 @@ class ControllerSmokeTests {
                         new AdminCategoryController(adminCategoryService),
                         new AdminCouponController(couponService),
                         new AdminInventoryController(inventoryService),
+                        new AdminOperationLogController(operationLogService),
                         new AdminOrderController(adminOrderService, shipmentService),
                         new AdminProductController(adminProductService),
+                        new AdminRefundController(refundService),
                         new AdminSkuController(adminProductService),
                         new AuthController(authService, userMapper),
                         new BannerController(bannerService),
@@ -175,6 +188,7 @@ class ControllerSmokeTests {
                         new ProductCategoryController(productCategoryService),
                         new ProductController(productService),
                         new ProductReviewController(productReviewService),
+                        new RefundController(refundService),
                         new ShipmentController(shipmentService),
                         new UserAddressController(userAddressService)
                 )
@@ -238,6 +252,9 @@ class ControllerSmokeTests {
         when(favoriteService.list(1L, null, null)).thenReturn(page(favoriteVO()));
         when(favoriteService.add(1L, 1L)).thenReturn(favoriteVO());
         doNothing().when(favoriteService).delete(1L, 1L);
+        when(refundService.create(eq(1L), any())).thenReturn(refundVO());
+        when(refundService.listByUser(1L, null, null, null)).thenReturn(page(refundVO()));
+        when(refundService.detailByUser(1L, 1L)).thenReturn(refundVO());
 
         okWithUser(get("/api/auth/me"), user);
         okWithUser(get("/api/user/addresses"), user);
@@ -265,6 +282,9 @@ class ControllerSmokeTests {
         okWithUser(get("/api/favorites"), user);
         okWithUser(post("/api/favorites/1"), user);
         okWithUser(delete("/api/favorites/1"), user);
+        okWithUser(post("/api/refunds"), user, refundBody());
+        okWithUser(get("/api/refunds"), user);
+        okWithUser(get("/api/refunds/1"), user);
     }
 
     @Test
@@ -310,6 +330,11 @@ class ControllerSmokeTests {
         when(bannerService.adminCreate(eq(1L), any())).thenReturn(banner());
         when(bannerService.adminUpdate(eq(1L), eq(1L), any())).thenReturn(banner());
         doNothing().when(bannerService).adminDelete(1L, 1L);
+        when(refundService.adminList(isNull(), isNull(), isNull(), isNull())).thenReturn(page(refundVO()));
+        when(refundService.adminDetail(1L)).thenReturn(refundVO());
+        when(refundService.approve(eq(1L), eq(1L), any())).thenReturn(refundVO());
+        when(refundService.reject(eq(1L), eq(1L), any())).thenReturn(refundVO());
+        when(operationLogService.list(isNull(), isNull(), isNull(), isNull())).thenReturn(page(operationLog()));
 
         ok(post("/api/admin/auth/login"), body("account", "admin", "password", "123456"));
         okWithUser(get("/api/admin/auth/me"), admin);
@@ -351,6 +376,11 @@ class ControllerSmokeTests {
         okWithUser(post("/api/admin/banners"), admin, bannerBody());
         okWithUser(put("/api/admin/banners/1"), admin, bannerBody());
         okWithUser(delete("/api/admin/banners/1"), admin);
+        ok(get("/api/admin/refunds"));
+        ok(get("/api/admin/refunds/1"));
+        okWithUser(put("/api/admin/refunds/1/approve"), admin, reviewBody());
+        okWithUser(put("/api/admin/refunds/1/reject"), admin, reviewBody());
+        ok(get("/api/admin/operation-logs"));
     }
 
     private void ok(MockHttpServletRequestBuilder request) throws Exception {
@@ -419,6 +449,19 @@ class ControllerSmokeTests {
                 "sortOrder", 1,
                 "status", 1
         );
+    }
+
+    private String refundBody() throws Exception {
+        return body(
+                "orderId", 1,
+                "orderItemId", 1,
+                "amount", 10.00,
+                "reason", "不想要了"
+        );
+    }
+
+    private String reviewBody() throws Exception {
+        return body("note", "审核备注");
     }
 
     private AuthenticatedUser userPrincipal() {
@@ -515,6 +558,14 @@ class ControllerSmokeTests {
 
     private InventoryLog inventoryLog() {
         return InventoryLog.builder().id(1L).skuId(1L).quantityChange(1).createdAt(LocalDateTime.now()).build();
+    }
+
+    private RefundVO refundVO() {
+        return RefundVO.builder().id(1L).refundNo("R1").orderId(1L).orderItemId(1L).status(10).amount(BigDecimal.TEN).reason("不想要了").build();
+    }
+
+    private OperationLog operationLog() {
+        return OperationLog.builder().id(1L).adminId(1L).action("refund.approve").targetType("refund").targetId("1").createdAt(LocalDateTime.now()).build();
     }
 
     private <T> PageResult<T> page(T record) {
