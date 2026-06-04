@@ -4,6 +4,9 @@
     <sql id="columns">id, product_id, attribute_id, value, created_at</sql>
     <select id="selectById" resultType="com.itye.mall.entity.ProductAttributeValue">SELECT <include refid="columns" /> FROM product_attribute_values WHERE id = #{id}</select>
     <select id="selectAll" resultType="com.itye.mall.entity.ProductAttributeValue">SELECT <include refid="columns" /> FROM product_attribute_values</select>
+    <select id="selectByProductId" resultType="com.itye.mall.entity.ProductAttributeValue">
+        SELECT <include refid="columns" /> FROM product_attribute_values WHERE product_id = #{productId} ORDER BY id ASC
+    </select>
     <insert id="insert" parameterType="com.itye.mall.entity.ProductAttributeValue" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO product_attribute_values
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="productId != null">product_id,</if><if test="attributeId != null">attribute_id,</if><if test="value != null">value,</if><if test="createdAt != null">created_at,</if></trim>

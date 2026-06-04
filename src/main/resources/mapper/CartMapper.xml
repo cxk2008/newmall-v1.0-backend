@@ -4,6 +4,9 @@
     <sql id="columns">id, user_id, created_at, updated_at</sql>
     <select id="selectById" resultType="com.itye.mall.entity.Cart">SELECT <include refid="columns" /> FROM carts WHERE id = #{id}</select>
     <select id="selectAll" resultType="com.itye.mall.entity.Cart">SELECT <include refid="columns" /> FROM carts</select>
+    <select id="selectByUserId" resultType="com.itye.mall.entity.Cart">
+        SELECT <include refid="columns" /> FROM carts WHERE user_id = #{userId}
+    </select>
     <insert id="insert" parameterType="com.itye.mall.entity.Cart" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO carts
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="userId != null">user_id,</if><if test="createdAt != null">created_at,</if><if test="updatedAt != null">updated_at,</if></trim>

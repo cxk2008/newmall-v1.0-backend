@@ -4,6 +4,12 @@
     <sql id="columns">id, product_id, sku_code, name, image_url, spec_json, sale_price, market_price, cost_price, weight_gram, stock, locked_stock, low_stock_threshold, status, created_at, updated_at, deleted_at</sql>
     <select id="selectById" resultType="com.itye.mall.entity.ProductSku">SELECT <include refid="columns" /> FROM product_skus WHERE id = #{id}</select>
     <select id="selectAll" resultType="com.itye.mall.entity.ProductSku">SELECT <include refid="columns" /> FROM product_skus</select>
+    <select id="selectEnabledByProductId" resultType="com.itye.mall.entity.ProductSku">
+        SELECT <include refid="columns" />
+        FROM product_skus
+        WHERE product_id = #{productId} AND status = 1 AND deleted_at IS NULL
+        ORDER BY id ASC
+    </select>
     <insert id="insert" parameterType="com.itye.mall.entity.ProductSku" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO product_skus
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="productId != null">product_id,</if><if test="skuCode != null">sku_code,</if><if test="name != null">name,</if><if test="imageUrl != null">image_url,</if><if test="specJson != null">spec_json,</if><if test="salePrice != null">sale_price,</if><if test="marketPrice != null">market_price,</if><if test="costPrice != null">cost_price,</if><if test="weightGram != null">weight_gram,</if><if test="stock != null">stock,</if><if test="lockedStock != null">locked_stock,</if><if test="lowStockThreshold != null">low_stock_threshold,</if><if test="status != null">status,</if><if test="createdAt != null">created_at,</if><if test="updatedAt != null">updated_at,</if><if test="deletedAt != null">deleted_at,</if></trim>
@@ -15,4 +21,25 @@
         WHERE id = #{id}
     </update>
     <delete id="deleteById">DELETE FROM product_skus WHERE id = #{id}</delete>
+    <update id="lockStock">
+        UPDATE product_skus
+        SET locked_stock = locked_stock + #{quantity}
+        WHERE id = #{skuId}
+          AND status = 1
+          AND deleted_at IS NULL
+          AND stock - locked_stock >= #{quantity}
+    </update>
+    <update id="unlockStock">
+        UPDATE product_skus
+        SET locked_stock = locked_stock - #{quantity}
+        WHERE id = #{skuId}
+          AND locked_stock >= #{quantity}
+    </update>
+    <update id="deductLockedStock">
+        UPDATE product_skus
+        SET stock = stock - #{quantity}, locked_stock = locked_stock - #{quantity}
+        WHERE id = #{skuId}
+          AND stock >= #{quantity}
+          AND locked_stock >= #{quantity}
+    </update>
 </mapper>

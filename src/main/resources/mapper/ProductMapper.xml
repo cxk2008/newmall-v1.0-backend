@@ -4,6 +4,28 @@
     <sql id="columns">id, category_id, brand_id, spu_code, name, subtitle, main_image_url, detail_html, unit, price_min, price_max, sales_count, view_count, sort_order, status, published_at, created_at, updated_at, deleted_at</sql>
     <select id="selectById" resultType="com.itye.mall.entity.Product">SELECT <include refid="columns" /> FROM products WHERE id = #{id}</select>
     <select id="selectAll" resultType="com.itye.mall.entity.Product">SELECT <include refid="columns" /> FROM products</select>
+    <select id="selectOnSaleById" resultType="com.itye.mall.entity.Product">
+        SELECT <include refid="columns" /> FROM products WHERE id = #{id} AND status = 2 AND deleted_at IS NULL
+    </select>
+    <select id="selectOnSalePage" resultType="com.itye.mall.entity.Product">
+        SELECT <include refid="columns" />
+        FROM products
+        WHERE status = 2 AND deleted_at IS NULL
+        <if test="categoryId != null">AND category_id = #{categoryId}</if>
+        <if test="keyword != null and keyword != ''">AND (name LIKE CONCAT('%', #{keyword}, '%') OR subtitle LIKE CONCAT('%', #{keyword}, '%'))</if>
+        ORDER BY sort_order ASC, id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="countOnSale" resultType="long">
+        SELECT COUNT(*)
+        FROM products
+        WHERE status = 2 AND deleted_at IS NULL
+        <if test="categoryId != null">AND category_id = #{categoryId}</if>
+        <if test="keyword != null and keyword != ''">AND (name LIKE CONCAT('%', #{keyword}, '%') OR subtitle LIKE CONCAT('%', #{keyword}, '%'))</if>
+    </select>
+    <update id="incrementViewCount">
+        UPDATE products SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
     <insert id="insert" parameterType="com.itye.mall.entity.Product" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO products
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="categoryId != null">category_id,</if><if test="brandId != null">brand_id,</if><if test="spuCode != null">spu_code,</if><if test="name != null">name,</if><if test="subtitle != null">subtitle,</if><if test="mainImageUrl != null">main_image_url,</if><if test="detailHtml != null">detail_html,</if><if test="unit != null">unit,</if><if test="priceMin != null">price_min,</if><if test="priceMax != null">price_max,</if><if test="salesCount != null">sales_count,</if><if test="viewCount != null">view_count,</if><if test="sortOrder != null">sort_order,</if><if test="status != null">status,</if><if test="publishedAt != null">published_at,</if><if test="createdAt != null">created_at,</if><if test="updatedAt != null">updated_at,</if><if test="deletedAt != null">deleted_at,</if></trim>

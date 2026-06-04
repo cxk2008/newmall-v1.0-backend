@@ -4,6 +4,9 @@
     <sql id="columns">id, payment_no, order_id, order_no, user_id, channel, amount, status, transaction_id, paid_at, callback_payload, created_at, updated_at</sql>
     <select id="selectById" resultType="com.itye.mall.entity.Payment">SELECT <include refid="columns" /> FROM payments WHERE id = #{id}</select>
     <select id="selectAll" resultType="com.itye.mall.entity.Payment">SELECT <include refid="columns" /> FROM payments</select>
+    <select id="selectLatestByOrderId" resultType="com.itye.mall.entity.Payment">
+        SELECT <include refid="columns" /> FROM payments WHERE order_id = #{orderId} ORDER BY id DESC LIMIT 1
+    </select>
     <insert id="insert" parameterType="com.itye.mall.entity.Payment" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO payments
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="paymentNo != null">payment_no,</if><if test="orderId != null">order_id,</if><if test="orderNo != null">order_no,</if><if test="userId != null">user_id,</if><if test="channel != null">channel,</if><if test="amount != null">amount,</if><if test="status != null">status,</if><if test="transactionId != null">transaction_id,</if><if test="paidAt != null">paid_at,</if><if test="callbackPayload != null">callback_payload,</if><if test="createdAt != null">created_at,</if><if test="updatedAt != null">updated_at,</if></trim>
