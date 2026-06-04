@@ -3,14 +3,19 @@ package com.itye.mall;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itye.mall.common.response.PageResult;
 import com.itye.mall.controller.AdminAuthController;
+import com.itye.mall.controller.AdminBannerController;
 import com.itye.mall.controller.AdminBrandController;
 import com.itye.mall.controller.AdminCategoryController;
+import com.itye.mall.controller.AdminCouponController;
 import com.itye.mall.controller.AdminInventoryController;
 import com.itye.mall.controller.AdminOrderController;
 import com.itye.mall.controller.AdminProductController;
 import com.itye.mall.controller.AdminSkuController;
 import com.itye.mall.controller.AuthController;
+import com.itye.mall.controller.BannerController;
 import com.itye.mall.controller.CartController;
+import com.itye.mall.controller.CouponController;
+import com.itye.mall.controller.FavoriteController;
 import com.itye.mall.controller.OrderController;
 import com.itye.mall.controller.PaymentController;
 import com.itye.mall.controller.ProductCategoryController;
@@ -19,7 +24,9 @@ import com.itye.mall.controller.ProductReviewController;
 import com.itye.mall.controller.ShipmentController;
 import com.itye.mall.controller.UserAddressController;
 import com.itye.mall.entity.AdminUser;
+import com.itye.mall.entity.Banner;
 import com.itye.mall.entity.Brand;
+import com.itye.mall.entity.Coupon;
 import com.itye.mall.entity.InventoryLog;
 import com.itye.mall.entity.ProductCategory;
 import com.itye.mall.entity.ProductSku;
@@ -30,12 +37,15 @@ import com.itye.mall.mapper.AdminUserMapper;
 import com.itye.mall.mapper.UserMapper;
 import com.itye.mall.security.AuthenticatedUser;
 import com.itye.mall.service.AdminAuthService;
+import com.itye.mall.service.BannerService;
 import com.itye.mall.service.AdminBrandService;
 import com.itye.mall.service.AdminCategoryService;
+import com.itye.mall.service.CouponService;
 import com.itye.mall.service.AdminOrderService;
 import com.itye.mall.service.AdminProductService;
 import com.itye.mall.service.AuthService;
 import com.itye.mall.service.CartService;
+import com.itye.mall.service.FavoriteService;
 import com.itye.mall.service.InventoryService;
 import com.itye.mall.service.OrderService;
 import com.itye.mall.service.PaymentService;
@@ -50,6 +60,8 @@ import com.itye.mall.vo.auth.AdminProfileVO;
 import com.itye.mall.vo.auth.AuthVO;
 import com.itye.mall.vo.auth.UserProfileVO;
 import com.itye.mall.vo.cart.CartVO;
+import com.itye.mall.vo.coupon.UserCouponVO;
+import com.itye.mall.vo.favorite.FavoriteVO;
 import com.itye.mall.vo.order.OrderVO;
 import com.itye.mall.vo.payment.PaymentVO;
 import com.itye.mall.vo.product.CategoryTreeNodeVO;
@@ -102,9 +114,13 @@ class ControllerSmokeTests {
     @Mock
     private AdminAuthService adminAuthService;
     @Mock
+    private BannerService bannerService;
+    @Mock
     private AdminBrandService adminBrandService;
     @Mock
     private AdminCategoryService adminCategoryService;
+    @Mock
+    private CouponService couponService;
     @Mock
     private AdminOrderService adminOrderService;
     @Mock
@@ -113,6 +129,8 @@ class ControllerSmokeTests {
     private AuthService authService;
     @Mock
     private CartService cartService;
+    @Mock
+    private FavoriteService favoriteService;
     @Mock
     private InventoryService inventoryService;
     @Mock
@@ -139,14 +157,19 @@ class ControllerSmokeTests {
         objectMapper = new ObjectMapper().findAndRegisterModules();
         mockMvc = MockMvcBuilders.standaloneSetup(
                         new AdminAuthController(adminAuthService, adminUserMapper),
+                        new AdminBannerController(bannerService),
                         new AdminBrandController(adminBrandService),
                         new AdminCategoryController(adminCategoryService),
+                        new AdminCouponController(couponService),
                         new AdminInventoryController(inventoryService),
                         new AdminOrderController(adminOrderService, shipmentService),
                         new AdminProductController(adminProductService),
                         new AdminSkuController(adminProductService),
                         new AuthController(authService, userMapper),
+                        new BannerController(bannerService),
                         new CartController(cartService),
+                        new CouponController(couponService),
+                        new FavoriteController(favoriteService),
                         new OrderController(orderService),
                         new PaymentController(paymentService),
                         new ProductCategoryController(productCategoryService),
@@ -171,6 +194,8 @@ class ControllerSmokeTests {
         when(productService.detail(1L)).thenReturn(productDetail());
         when(productService.skus(1L)).thenReturn(List.of(productSkuVO()));
         when(productReviewService.listByProduct(eq(1L), isNull(), isNull())).thenReturn(page(productReviewVO()));
+        when(bannerService.listVisible(isNull())).thenReturn(List.of(banner()));
+        when(couponService.available()).thenReturn(List.of(coupon()));
 
         ok(post("/api/auth/register"), body("username", "user", "password", "123456"));
         ok(post("/api/auth/login"), body("account", "user", "password", "123456"));
@@ -180,6 +205,8 @@ class ControllerSmokeTests {
         ok(get("/api/products/1"));
         ok(get("/api/products/1/skus"));
         ok(get("/api/products/1/reviews"));
+        ok(get("/api/banners"));
+        ok(get("/api/coupons/available"));
     }
 
     @Test
@@ -206,6 +233,11 @@ class ControllerSmokeTests {
         when(shipmentService.receive(1L, 1L)).thenReturn(shipmentVO());
         when(productReviewService.create(eq(1L), any())).thenReturn(productReviewVO());
         when(productReviewService.listByOrder(1L, 1L)).thenReturn(List.of(productReviewVO()));
+        when(couponService.claim(1L, 1L)).thenReturn(userCouponVO());
+        when(couponService.userCoupons(1L, null)).thenReturn(List.of(userCouponVO()));
+        when(favoriteService.list(1L, null, null)).thenReturn(page(favoriteVO()));
+        when(favoriteService.add(1L, 1L)).thenReturn(favoriteVO());
+        doNothing().when(favoriteService).delete(1L, 1L);
 
         okWithUser(get("/api/auth/me"), user);
         okWithUser(get("/api/user/addresses"), user);
@@ -228,6 +260,11 @@ class ControllerSmokeTests {
         okWithUser(put("/api/orders/1/receive"), user);
         okWithUser(post("/api/reviews"), user, body("orderItemId", 1, "rating", 5));
         okWithUser(get("/api/orders/1/reviews"), user);
+        okWithUser(post("/api/coupons/1/claim"), user);
+        okWithUser(get("/api/user/coupons"), user);
+        okWithUser(get("/api/favorites"), user);
+        okWithUser(post("/api/favorites/1"), user);
+        okWithUser(delete("/api/favorites/1"), user);
     }
 
     @Test
@@ -263,6 +300,16 @@ class ControllerSmokeTests {
         when(inventoryService.listLogs(1L, null, null)).thenReturn(page(inventoryLog()));
         when(inventoryService.increaseStock(eq(1L), eq(10), any())).thenReturn(productSku());
         when(inventoryService.decreaseStock(eq(1L), eq(1), any())).thenReturn(productSku());
+        when(couponService.adminList(isNull(), isNull(), isNull(), isNull())).thenReturn(page(coupon()));
+        when(couponService.detail(1L)).thenReturn(coupon());
+        when(couponService.adminCreate(eq(1L), any())).thenReturn(coupon());
+        when(couponService.adminUpdate(eq(1L), eq(1L), any())).thenReturn(coupon());
+        doNothing().when(couponService).adminDelete(1L, 1L);
+        when(bannerService.adminList(isNull(), isNull(), isNull(), isNull())).thenReturn(page(banner()));
+        when(bannerService.detail(1L)).thenReturn(banner());
+        when(bannerService.adminCreate(eq(1L), any())).thenReturn(banner());
+        when(bannerService.adminUpdate(eq(1L), eq(1L), any())).thenReturn(banner());
+        doNothing().when(bannerService).adminDelete(1L, 1L);
 
         ok(post("/api/admin/auth/login"), body("account", "admin", "password", "123456"));
         okWithUser(get("/api/admin/auth/me"), admin);
@@ -294,6 +341,16 @@ class ControllerSmokeTests {
         ok(get("/api/admin/skus/1/inventory-logs"));
         ok(post("/api/admin/skus/1/stock/increase"), body("quantity", 10));
         ok(post("/api/admin/skus/1/stock/decrease"), body("quantity", 1));
+        ok(get("/api/admin/coupons"));
+        ok(get("/api/admin/coupons/1"));
+        okWithUser(post("/api/admin/coupons"), admin, couponBody());
+        okWithUser(put("/api/admin/coupons/1"), admin, couponBody());
+        okWithUser(delete("/api/admin/coupons/1"), admin);
+        ok(get("/api/admin/banners"));
+        ok(get("/api/admin/banners/1"));
+        okWithUser(post("/api/admin/banners"), admin, bannerBody());
+        okWithUser(put("/api/admin/banners/1"), admin, bannerBody());
+        okWithUser(delete("/api/admin/banners/1"), admin);
     }
 
     private void ok(MockHttpServletRequestBuilder request) throws Exception {
@@ -339,6 +396,31 @@ class ControllerSmokeTests {
         return body("skuCode", "SKU1", "name", "规格", "salePrice", 99.00, "stock", 10, "status", 1);
     }
 
+    private String couponBody() throws Exception {
+        return body(
+                "name", "满100减10",
+                "type", 1,
+                "faceValue", 10.00,
+                "minOrderAmount", 100.00,
+                "totalQuantity", 100,
+                "perUserLimit", 1,
+                "startsAt", "2026-06-01T00:00:00",
+                "endsAt", "2026-12-31T23:59:59",
+                "status", 1
+        );
+    }
+
+    private String bannerBody() throws Exception {
+        return body(
+                "title", "首页活动",
+                "imageUrl", "https://example.com/banner.jpg",
+                "linkUrl", "https://example.com",
+                "position", "home",
+                "sortOrder", 1,
+                "status", 1
+        );
+    }
+
     private AuthenticatedUser userPrincipal() {
         return new AuthenticatedUser(user());
     }
@@ -375,6 +457,14 @@ class ControllerSmokeTests {
         return Brand.builder().id(1L).name("品牌").status(1).build();
     }
 
+    private Banner banner() {
+        return Banner.builder().id(1L).title("首页活动").position("home").status(1).build();
+    }
+
+    private Coupon coupon() {
+        return Coupon.builder().id(1L).name("满100减10").type(1).status(1).build();
+    }
+
     private ProductSku productSku() {
         return ProductSku.builder().id(1L).productId(1L).skuCode("SKU1").name("规格").salePrice(BigDecimal.TEN).stock(10).lockedStock(0).status(1).build();
     }
@@ -409,6 +499,14 @@ class ControllerSmokeTests {
 
     private ShipmentVO shipmentVO() {
         return ShipmentVO.builder().id(1L).orderId(1L).logisticsCompany("顺丰").logisticsNo("SF1").build();
+    }
+
+    private UserCouponVO userCouponVO() {
+        return UserCouponVO.builder().id(1L).couponId(1L).name("满100减10").status(10).build();
+    }
+
+    private FavoriteVO favoriteVO() {
+        return FavoriteVO.builder().id(1L).productId(1L).productName("商品").build();
     }
 
     private ProductReviewVO productReviewVO() {

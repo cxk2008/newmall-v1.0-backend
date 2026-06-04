@@ -4,6 +4,16 @@
     <sql id="columns">id, user_id, coupon_id, status, order_id, claimed_at, used_at</sql>
     <select id="selectById" resultType="com.itye.mall.entity.UserCoupon">SELECT <include refid="columns" /> FROM user_coupons WHERE id = #{id}</select>
     <select id="selectAll" resultType="com.itye.mall.entity.UserCoupon">SELECT <include refid="columns" /> FROM user_coupons</select>
+    <select id="selectByUserId" resultType="com.itye.mall.entity.UserCoupon">
+        SELECT <include refid="columns" />
+        FROM user_coupons
+        WHERE user_id = #{userId}
+        <if test="status != null">AND status = #{status}</if>
+        ORDER BY id DESC
+    </select>
+    <select id="countByUserIdAndCouponId" resultType="long">
+        SELECT COUNT(*) FROM user_coupons WHERE user_id = #{userId} AND coupon_id = #{couponId}
+    </select>
     <insert id="insert" parameterType="com.itye.mall.entity.UserCoupon" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO user_coupons
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="userId != null">user_id,</if><if test="couponId != null">coupon_id,</if><if test="status != null">status,</if><if test="orderId != null">order_id,</if><if test="claimedAt != null">claimed_at,</if><if test="usedAt != null">used_at,</if></trim>

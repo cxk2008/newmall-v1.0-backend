@@ -4,6 +4,19 @@
     <sql id="columns">id, user_id, product_id, created_at</sql>
     <select id="selectById" resultType="com.itye.mall.entity.Favorite">SELECT <include refid="columns" /> FROM favorites WHERE id = #{id}</select>
     <select id="selectAll" resultType="com.itye.mall.entity.Favorite">SELECT <include refid="columns" /> FROM favorites</select>
+    <select id="selectByUserIdAndProductId" resultType="com.itye.mall.entity.Favorite">
+        SELECT <include refid="columns" /> FROM favorites WHERE user_id = #{userId} AND product_id = #{productId} LIMIT 1
+    </select>
+    <select id="selectByUserIdPage" resultType="com.itye.mall.entity.Favorite">
+        SELECT <include refid="columns" />
+        FROM favorites
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(*) FROM favorites WHERE user_id = #{userId}
+    </select>
     <insert id="insert" parameterType="com.itye.mall.entity.Favorite" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO favorites
         <trim prefix="(" suffix=")" suffixOverrides=","><if test="userId != null">user_id,</if><if test="productId != null">product_id,</if><if test="createdAt != null">created_at,</if></trim>
@@ -15,4 +28,7 @@
         WHERE id = #{id}
     </update>
     <delete id="deleteById">DELETE FROM favorites WHERE id = #{id}</delete>
+    <delete id="deleteByUserIdAndProductId">
+        DELETE FROM favorites WHERE user_id = #{userId} AND product_id = #{productId}
+    </delete>
 </mapper>
