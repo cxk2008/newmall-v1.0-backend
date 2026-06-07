@@ -25,15 +25,18 @@ public class AdminOrderService {
     private final OrderItemMapper orderItemMapper;
     private final OrderService orderService;
     private final InventoryService inventoryService;
+    private final CouponService couponService;
 
     public AdminOrderService(OrderMapper orderMapper,
                              OrderItemMapper orderItemMapper,
                              OrderService orderService,
-                             InventoryService inventoryService) {
+                             InventoryService inventoryService,
+                             CouponService couponService) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.orderService = orderService;
         this.inventoryService = inventoryService;
+        this.couponService = couponService;
     }
 
     public PageResult<OrderVO> list(Integer status, String keyword, Integer pageNum, Integer pageSize) {
@@ -73,6 +76,7 @@ public class AdminOrderService {
             for (OrderItem item : orderItemMapper.selectByOrderId(order.getId())) {
                 inventoryService.unlockStock(item.getSkuId(), item.getQuantity(), "admin_order_close", order.getOrderNo());
             }
+            couponService.releaseByOrder(order.getId());
         }
         String reason = request == null || !StringUtils.hasText(request.getReason())
                 ? "后台关闭订单"

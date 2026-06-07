@@ -50,5 +50,18 @@
           AND ends_at &gt;= NOW()
           AND (total_quantity = 0 OR claimed_quantity &lt; total_quantity)
     </update>
+    <update id="increaseUsedQuantity">
+        UPDATE coupons
+        SET used_quantity = used_quantity + 1, updated_at = NOW()
+        WHERE id = #{id}
+          AND deleted_at IS NULL
+    </update>
+    <update id="decreaseUsedQuantity">
+        UPDATE coupons
+        SET used_quantity = used_quantity - 1, updated_at = NOW()
+        WHERE id = #{id}
+          AND used_quantity &gt; 0
+          AND deleted_at IS NULL
+    </update>
     <delete id="deleteById">UPDATE coupons SET deleted_at = NOW(), updated_at = NOW() WHERE id = #{id}</delete>
 </mapper>

@@ -11,6 +11,11 @@
         <if test="status != null">AND status = #{status}</if>
         ORDER BY id DESC
     </select>
+    <select id="selectByOrderId" resultType="com.itye.mall.entity.UserCoupon">
+        SELECT <include refid="columns" />
+        FROM user_coupons
+        WHERE order_id = #{orderId}
+    </select>
     <select id="countByUserIdAndCouponId" resultType="long">
         SELECT COUNT(*) FROM user_coupons WHERE user_id = #{userId} AND coupon_id = #{couponId}
     </select>
@@ -23,6 +28,23 @@
         UPDATE user_coupons
         <set><if test="userId != null">user_id = #{userId},</if><if test="couponId != null">coupon_id = #{couponId},</if><if test="status != null">status = #{status},</if><if test="orderId != null">order_id = #{orderId},</if><if test="claimedAt != null">claimed_at = #{claimedAt},</if><if test="usedAt != null">used_at = #{usedAt},</if></set>
         WHERE id = #{id}
+    </update>
+    <update id="markUsed">
+        UPDATE user_coupons
+        SET status = 20,
+            order_id = #{orderId},
+            used_at = NOW()
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND status = 10
+    </update>
+    <update id="releaseByOrderId">
+        UPDATE user_coupons
+        SET status = 10,
+            order_id = NULL,
+            used_at = NULL
+        WHERE order_id = #{orderId}
+          AND status = 20
     </update>
     <delete id="deleteById">DELETE FROM user_coupons WHERE id = #{id}</delete>
 </mapper>

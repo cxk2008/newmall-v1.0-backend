@@ -7,5 +7,6 @@ public class CreateOrderRequest {
     private Long addressId;
     private Long skuId;
     private Integer quantity;
+    private Long userCouponId;
     private String remark;
 }

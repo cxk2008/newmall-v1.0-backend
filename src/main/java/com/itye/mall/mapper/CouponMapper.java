@@ -17,4 +17,8 @@ public interface CouponMapper extends BaseMapper<Coupon> {
     long countAdmin(@Param("status") Integer status, @Param("keyword") String keyword);
 
     int increaseClaimedQuantity(@Param("id") Long id);
+
+    int increaseUsedQuantity(@Param("id") Long id);
+
+    int decreaseUsedQuantity(@Param("id") Long id);
 }

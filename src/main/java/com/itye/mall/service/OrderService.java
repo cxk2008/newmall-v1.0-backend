@@ -44,6 +44,7 @@ public class OrderService {
     private final UserAddressService userAddressService;
     private final ProductService productService;
     private final InventoryService inventoryService;
+    private final CouponService couponService;
 
     public OrderService(OrderMapper orderMapper,
                         OrderItemMapper orderItemMapper,
@@ -53,7 +54,8 @@ public class OrderService {
                         ProductSkuMapper productSkuMapper,
                         UserAddressService userAddressService,
                         ProductService productService,
-                        InventoryService inventoryService) {
+                        InventoryService inventoryService,
+                        CouponService couponService) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.orderStatusLogMapper = orderStatusLogMapper;
@@ -63,6 +65,7 @@ public class OrderService {
         this.userAddressService = userAddressService;
         this.productService = productService;
         this.inventoryService = inventoryService;
+        this.couponService = couponService;
     }
 
     @Transactional
@@ -80,7 +83,8 @@ public class OrderService {
                 .map(OrderLine::totalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal freightAmount = BigDecimal.ZERO;
-        BigDecimal discountAmount = BigDecimal.ZERO;
+        CouponService.CouponUsage couponUsage = couponService.calculateUsage(userId, request.getUserCouponId(), productAmount);
+        BigDecimal discountAmount = couponUsage.discountAmount();
         BigDecimal payableAmount = productAmount.add(freightAmount).subtract(discountAmount);
         String orderNo = generateOrderNo();
         LocalDateTime now = LocalDateTime.now();
@@ -105,6 +109,7 @@ public class OrderService {
                 .updatedAt(now)
                 .build();
         orderMapper.insert(order);
+        couponService.markUsed(userId, couponUsage, order.getId());
 
         List<OrderItemVO> itemResponses = new ArrayList<>();
         for (OrderLine line : lines) {
@@ -168,6 +173,7 @@ public class OrderService {
         for (OrderItem item : items) {
             inventoryService.unlockStock(item.getSkuId(), item.getQuantity(), "order_cancel", order.getOrderNo());
         }
+        couponService.releaseByOrder(order.getId());
         orderMapper.updateById(Order.builder()
                 .id(order.getId())
                 .status(OrderStatus.CLOSED)

@@ -23,6 +23,9 @@ public class CouponService {
     private static final int COUPON_ENABLED = 1;
     private static final int COUPON_DISABLED = 2;
     private static final int USER_COUPON_UNUSED = 10;
+    private static final int COUPON_TYPE_AMOUNT_OFF = 1;
+    private static final int COUPON_TYPE_PERCENT_OFF = 2;
+    private static final BigDecimal ONE_HUNDRED = BigDecimal.valueOf(100);
 
     private final CouponMapper couponMapper;
     private final UserCouponMapper userCouponMapper;
@@ -62,6 +65,43 @@ public class CouponService {
                 .build();
         userCouponMapper.insert(userCoupon);
         return UserCouponVO.from(userCoupon, couponMapper.selectById(couponId));
+    }
+
+    public CouponUsage calculateUsage(Long userId, Long userCouponId, BigDecimal orderAmount) {
+        if (userCouponId == null) {
+            return CouponUsage.none();
+        }
+        if (orderAmount == null || orderAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("订单金额必须大于 0");
+        }
+        UserCoupon userCoupon = requireUsableUserCoupon(userId, userCouponId);
+        Coupon coupon = requireCoupon(userCoupon.getCouponId());
+        validateUsable(coupon, orderAmount);
+        return new CouponUsage(userCoupon.getId(), coupon.getId(), calculateDiscount(coupon, orderAmount));
+    }
+
+    public void markUsed(Long userId, CouponUsage usage, Long orderId) {
+        if (usage == null || !usage.used()) {
+            return;
+        }
+        int updated = userCouponMapper.markUsed(usage.userCouponId(), userId, orderId);
+        if (updated != 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "优惠券不可用或已被使用");
+        }
+        couponMapper.increaseUsedQuantity(usage.couponId());
+    }
+
+    public void releaseByOrder(Long orderId) {
+        List<UserCoupon> usedCoupons = userCouponMapper.selectByOrderId(orderId);
+        int updated = userCouponMapper.releaseByOrderId(orderId);
+        if (updated < 1) {
+            return;
+        }
+        for (UserCoupon userCoupon : usedCoupons) {
+            if (Integer.valueOf(20).equals(userCoupon.getStatus())) {
+                couponMapper.decreaseUsedQuantity(userCoupon.getCouponId());
+            }
+        }
     }
 
     public PageResult<Coupon> adminList(Integer status, String keyword, Integer pageNum, Integer pageSize) {
@@ -145,6 +185,17 @@ public class CouponService {
         return coupon;
     }
 
+    private UserCoupon requireUsableUserCoupon(Long userId, Long userCouponId) {
+        UserCoupon userCoupon = userCouponMapper.selectById(userCouponId);
+        if (userCoupon == null || !userId.equals(userCoupon.getUserId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "用户优惠券不存在");
+        }
+        if (!Integer.valueOf(USER_COUPON_UNUSED).equals(userCoupon.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "优惠券不可用或已被使用");
+        }
+        return userCoupon;
+    }
+
     private void validateClaimable(Coupon coupon, Long userId) {
         LocalDateTime now = LocalDateTime.now();
         if (!Integer.valueOf(COUPON_ENABLED).equals(coupon.getStatus())) {
@@ -165,6 +216,34 @@ public class CouponService {
         }
     }
 
+    private void validateUsable(Coupon coupon, BigDecimal orderAmount) {
+        LocalDateTime now = LocalDateTime.now();
+        if (!Integer.valueOf(COUPON_ENABLED).equals(coupon.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "优惠券不可用");
+        }
+        if (coupon.getStartsAt() == null || coupon.getEndsAt() == null || now.isBefore(coupon.getStartsAt()) || now.isAfter(coupon.getEndsAt())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "优惠券不在有效期内");
+        }
+        BigDecimal minOrderAmount = defaultAmount(coupon.getMinOrderAmount());
+        if (orderAmount.compareTo(minOrderAmount) < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "订单金额未达到优惠券使用门槛");
+        }
+    }
+
+    private BigDecimal calculateDiscount(Coupon coupon, BigDecimal orderAmount) {
+        BigDecimal discount;
+        if (Integer.valueOf(COUPON_TYPE_PERCENT_OFF).equals(coupon.getType())) {
+            BigDecimal percent = defaultAmount(coupon.getFaceValue()).min(ONE_HUNDRED).divide(ONE_HUNDRED);
+            discount = orderAmount.multiply(percent);
+        } else {
+            discount = defaultAmount(coupon.getFaceValue());
+        }
+        if (discount.compareTo(BigDecimal.ZERO) < 0) {
+            return BigDecimal.ZERO;
+        }
+        return discount.min(orderAmount);
+    }
+
     private void validateRequest(AdminCouponRequest request) {
         if (request == null || !StringUtils.hasText(request.getName())) {
             throw new IllegalArgumentException("优惠券名称不能为空");
@@ -180,6 +259,10 @@ public class CouponService {
         }
         if (request.getType() != null && request.getType() != 1 && request.getType() != 2) {
             throw new IllegalArgumentException("优惠券类型只能是 1 或 2");
+        }
+        if (Integer.valueOf(COUPON_TYPE_PERCENT_OFF).equals(request.getType())
+                && request.getFaceValue().compareTo(ONE_HUNDRED) > 0) {
+            throw new IllegalArgumentException("百分比优惠券面值不能超过 100");
         }
         if (request.getStatus() != null && request.getStatus() != COUPON_ENABLED && request.getStatus() != COUPON_DISABLED) {
             throw new IllegalArgumentException("优惠券状态只能是 1 或 2");
@@ -202,5 +285,15 @@ public class CouponService {
 
     private BigDecimal defaultAmount(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
+    }
+
+    public record CouponUsage(Long userCouponId, Long couponId, BigDecimal discountAmount) {
+        private static CouponUsage none() {
+            return new CouponUsage(null, null, BigDecimal.ZERO);
+        }
+
+        public boolean used() {
+            return userCouponId != null;
+        }
     }
 }
